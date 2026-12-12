@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#064e3b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SIMPUSAKA Siswa - Ruang Baca Digital SMA Negeri 2 Kampar</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== 1. LAYAR LOGIN PORTAL SISWA ==================== -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-emerald-100 overflow-hidden my-auto">
+            <!-- Header Login -->
+            <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 px-6 py-6 text-center text-white relative">
+                <div id="login-logo-wrap" class="w-14 h-14 mx-auto mb-2.5 rounded-2xl bg-white/10 backdrop-blur-xs border border-amber-300/40 flex items-center justify-center overflow-hidden shadow-md">
+                    <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <span id="login-role-badge" class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 mb-1">
+                    Ruang Baca Digital &amp; Portal Siswa
+                </span>
+                <h1 class="text-2xl font-extrabold tracking-tight">SIMPUSAKA</h1>
+                <p id="login-school-title" class="text-xs text-emerald-100 mt-0.5 font-medium">Perpustakaan SMA Negeri 2 Kampar</p>
+            </div>
+
+            <!-- PANEL LOGIN SISWA -->
+            <div id="student-login-panel" class="p-6 space-y-4">
+                <div id="student-cloud-banner" class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-800 flex items-center justify-between gap-2">
+                    <span id="student-cloud-status-text">Menghubungkan ke server perpustakaan...</span>
+                    <button type="button" onclick="fetchCloudDataForStudent(true)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold shrink-0 cursor-pointer">Segarkan</button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <button type="button" id="btn-toggle-camera-scan" onclick="toggleStudentCameraScanner()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span id="btn-camera-scan-label">Scan Barcode Kartu Pustaka (Kamera HP)</span>
+                    </button>
+
+                    <div id="student-camera-box" class="hidden rounded-2xl overflow-hidden border-2 border-emerald-600 bg-slate-950 relative">
+                        <video id="student-barcode-video" class="w-full h-48 object-cover" playsinline muted></video>
+                        <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                            <div class="w-4/5 h-16 border-2 border-amber-400 rounded-xl shadow-[0_0_0_9999px_rgba(2,6,23,0.45)] flex items-center justify-center">
+                                <div class="w-full h-0.5 bg-rose-500 animate-pulse"></div>
+                            </div>
+                        </div>
+                        <div class="p-2.5 bg-slate-900 text-white text-[11px] flex items-center justify-between gap-2">
+                            <span id="camera-scan-hint">Arahkan kamera ke barcode di Kartu Anggota...</span>
+                            <button type="button" onclick="stopStudentCameraScanner()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Tutup</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="grow border-t border-slate-200"></div>
+                    <span class="shrink mx-3 text-[11px] font-bold uppercase text-slate-400">atau masuk dengan NISN &amp; PIN</span>
+                    <div class="grow border-t border-slate-200"></div>
+                </div>
+
+                <form onsubmit="handleStudentAccountLogin(event)" class="space-y-3.5">
+                    <div>
+                        <label for="student-login-code" class="block text-xs font-bold text-slate-700 mb-1">ID Anggota / NISN</label>
+                        <input type="text" id="student-login-code" required autocomplete="username" placeholder="Masukkan NISN atau ID Anggota" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-emerald-600 outline-none">
+                    </div>
+                    <div>
+                        <label for="student-login-pin" class="block text-xs font-bold text-slate-700 mb-1">PIN Siswa</label>
+                        <div class="relative">
+                            <input type="password" id="student-login-pin" required autocomplete="current-password" placeholder="6 digit terakhir NISN (default)" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-emerald-600 outline-none">
+                            <button type="button" onclick="togglePasswordField('student-login-pin', 'stu-eye-open', 'stu-eye-closed')" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 p-0.5">
+                                <svg id="stu-eye-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                                <svg id="stu-eye-closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="student-login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+                        NISN / ID Anggota tidak ditemukan atau PIN salah.
+                    </div>
+
+                    <button type="submit" id="btn-student-login-submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition shadow-md cursor-pointer">
+                        Masuk ke Ruang Baca Siswa
+                    </button>
+                </form>
+
+                <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200/80 text-[11px] text-slate-600 leading-relaxed">
+                    <strong class="text-emerald-950">Info Login Siswa:</strong> Scan barcode pada kartu pustaka untuk masuk instan, atau ketik <strong>NISN</strong> dengan PIN default <strong>6 digit terakhir NISN</strong> (atau <code class="px-1 bg-white rounded border">123456</code>).
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. PORTAL KHUSUS SISWA ==================== -->
+    <div id="student-shell" class="hidden flex-1 flex flex-col bg-slate-50 min-h-screen">
+        <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white sticky top-0 z-30 shadow-md">
+            <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="stu-avatar-box" class="w-10 h-10 rounded-xl bg-amber-400 text-emerald-950 font-extrabold text-sm flex items-center justify-center shrink-0 overflow-hidden border border-amber-200">
+                        S
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h2 id="stu-header-name" class="text-sm font-extrabold truncate">Nama Siswa</h2>
+                            <span id="stu-header-class" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 shrink-0">Kelas</span>
+                        </div>
+                        <p id="stu-header-meta" class="text-[11px] text-emerald-200 truncate">NISN: - • Ruang Baca Digital</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="fetchCloudDataForStudent(true)" title="Sinkronkan Katalog & Tugas" class="p-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 text-xs font-bold transition cursor-pointer">
+                        🔄
+                    </button>
+                    <button type="button" onclick="logoutStudentPortal()" class="px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold transition cursor-pointer">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-slate-950/70 border-t border-emerald-800/70">
+                <div class="max-w-4xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btn-library-ambience" onclick="toggleLibraryAmbience()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 font-semibold transition cursor-pointer">
+                            <span id="ambience-icon">🎧</span>
+                            <span id="ambience-label">Suasana Pustaka: Mati</span>
+                        </button>
+                        <button type="button" id="btn-pomodoro-timer" onclick="toggleStudyTimer()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 font-mono font-bold transition cursor-pointer">
+                            <span>⏱</span>
+                            <span id="study-timer-display">25:00</span>
+                        </button>
+                    </div>
+                    <div class="text-[11px] text-emerald-200 font-semibold">
+                        Literasi: <span id="stu-reading-minutes" class="text-amber-300 font-extrabold">0</span> mnt • Tugas: <span id="stu-tasks-done" class="text-amber-300 font-extrabold">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-4 pb-24 space-y-4">
+            <div class="bg-gradient-to-r from-amber-50 via-white to-emerald-50 rounded-2xl p-4 border border-emerald-200/80 shadow-xs space-y-2.5">
+                <div class="flex items-start gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 text-sm font-bold">📚</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Papan Sapaan Pustakawan</div>
+                        <p id="stu-holiday-banner" class="text-xs text-slate-700 leading-relaxed mt-0.5">Selamat datang di Ruang Baca Digital SMA Negeri 2 Kampar! Pilih e-book favoritmu, nyalakan suasana pustaka, dan kerjakan tugas literasi dari rumah.</p>
+                    </div>
+                </div>
+                <div id="stu-badges-row" class="flex flex-wrap gap-1.5 pt-1 border-t border-emerald-100"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+                <button type="button" onclick="switchStudentTab('library')" data-stutab="library" class="stu-tab-btn py-2.5 px-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white transition cursor-pointer">
+                    📖 Rak E-Book
+                </button>
+                <button type="button" onclick="switchStudentTab('tasks')" data-stutab="tasks" class="stu-tab-btn py-2.5 px-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    ✍️ Tugas Literasi
+                </button>
+                <button type="button" onclick="switchStudentTab('profile')" data-stutab="profile" class="stu-tab-btn py-2.5 px-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    🪪 Pinjaman &amp; PIN
+                </button>
+            </div>
+
+            <section id="stu-tab-library" class="stu-tab-content space-y-4">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
+                    <input type="text" id="stu-book-search" oninput="renderStudentBooksGrid()" placeholder="Cari judul e-book, pengarang, atau mata pelajaran..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+                    <div class="flex overflow-x-auto no-scrollbar gap-1.5">
+                        <button type="button" onclick="setStudentBookFilter('all')" data-bfilter="all" class="stu-bfilter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white whitespace-nowrap cursor-pointer">Semua Koleksi</button>
+                        <button type="button" onclick="setStudentBookFilter('ebook')" data-bfilter="ebook" class="stu-bfilter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap cursor-pointer">E-Book Digital</button>
+                        <button type="button" onclick="setStudentBookFilter('physical')" data-bfilter="physical" class="stu-bfilter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap cursor-pointer">Buku Rak Fisik</button>
+                    </div>
+                </div>
+
+                <div id="stu-books-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+            </section>
+
+            <section id="stu-tab-tasks" class="stu-tab-content hidden space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-800">Daftar Tugas Literasi dari Perpustakaan</h3>
+                        <p class="text-xs text-slate-500">Pilih tugas di bawah ini atau langsung kerjakan ringkasan bacaanmu.</p>
+                    </div>
+                    <div id="stu-tasks-list" class="space-y-2.5"></div>
+                </div>
+
+                <div id="stu-task-work-card" class="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Lembar Kerja Pustaka</span>
+                            <h3 class="text-sm font-extrabold text-slate-800 mt-1">Kumpulkan Hasil Bacaan / Tugas</h3>
+                        </div>
+                    </div>
+
+                    <form onsubmit="submitStudentTask(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Tugas *</label>
+                            <select id="stu-task-select" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+                                <option value="Tugas Mandiri Literasi Liburan">Tugas Mandiri Literasi Liburan (Bebas Pilih Buku)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Judul Buku / E-Book yang Dibaca *</label>
+                            <input type="text" id="stu-task-book-title" required placeholder="Ketik atau pilih judul buku..." list="stu-books-datalist" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+                            <datalist id="stu-books-datalist"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan / Jawaban Tugas *</label>
+                            <textarea id="stu-task-summary" required rows="5" placeholder="Tuliskan ringkasan isi bacaan, poin-poin penting, atau jawaban dari instruksi tugas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kutipan Favorit &amp; Hikmah / Refleksi</label>
+                            <textarea id="stu-task-quote" rows="2" placeholder="Tuliskan kalimat berkesan atau pelajaran yang kamu petik..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+                        </div>
+                        <button type="submit" id="btn-submit-student-task" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold transition shadow-md cursor-pointer">
+                            Kirim Tugas &amp; Buat Kartu Bukti Setor
+                        </button>
+                    </form>
+                </div>
+
+                <div id="stu-receipt-preview-wrap" class="hidden bg-white p-4 rounded-2xl border-2 border-amber-400 shadow-md space-y-3 text-center">
+                    <div class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider">Kartu Bukti Setor Tugas Literasi</div>
+                    <canvas id="stu-receipt-canvas" width="680" height="400" class="w-full max-w-md mx-auto rounded-xl border border-slate-200 shadow-xs"></canvas>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" onclick="downloadStudentReceiptPNG()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-xs cursor-pointer">
+                            Unduh Bukti Tugas ke Galeri HP (.PNG)
+                        </button>
+                        <button type="button" id="btn-share-student-receipt" onclick="shareStudentReceiptPNG()" class="hidden px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition shadow-xs cursor-pointer">
+                            📤 Bagikan / Simpan
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="stu-tab-profile" class="stu-tab-content hidden space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-800">Buku Fisik yang Sedang Kamu Pinjam</h3>
+                    <div id="stu-active-loans-list" class="space-y-2 text-xs"></div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-800">Riwayat Tugas Terkumpul</h3>
+                    <div id="stu-my-submissions-list" class="space-y-2 text-xs"></div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-800">Keamanan Akun: Ubah PIN Pribadi</h3>
+                    <form onsubmit="changeStudentPin(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">PIN Baru (4–8 digit angka) *</label>
+                            <input type="password" id="stu-new-pin" required minlength="4" maxlength="12" placeholder="Masukkan PIN baru" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi PIN Baru *</label>
+                            <input type="password" id="stu-confirm-pin" required minlength="4" maxlength="12" placeholder="Ulangi PIN baru" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+                            Simpan PIN Baru
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== 3. MODAL PEMBACA E-BOOK MOBILE (E-READER) ==================== -->
+    <div id="ebook-reader-modal" class="fixed inset-0 z-50 hidden flex-col bg-slate-900 text-white">
+        <div class="bg-slate-950 px-3 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
+            <button type="button" onclick="closeEbookReader()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold shrink-0 cursor-pointer">
+                ← Tutup
+            </button>
+            <div class="min-w-0 flex-1 text-center">
+                <div id="reader-book-title" class="text-xs font-extrabold truncate">Judul E-Book</div>
+                <div id="reader-book-author" class="text-[10px] text-slate-400 truncate">Pengarang</div>
+            </div>
+            <button type="button" onclick="jumpFromReaderToTask()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0 cursor-pointer">
+                ✍️ Lembar Tugas
+            </button>
+        </div>
+
+        <div id="reader-controls-bar" class="bg-slate-900 px-3 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1">
+                <span class="text-[11px] text-slate-400 mr-1">Tema:</span>
+                <button type="button" onclick="setReaderTheme('light')" class="px-2 py-1 rounded bg-white text-slate-900 text-[11px] font-bold">Terang</button>
+                <button type="button" onclick="setReaderTheme('sepia')" class="px-2 py-1 rounded bg-amber-100 text-amber-950 text-[11px] font-bold">Sepia</button>
+                <button type="button" onclick="setReaderTheme('dark')" class="px-2 py-1 rounded bg-slate-800 text-slate-200 border border-slate-600 text-[11px] font-bold">Malam</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <label class="text-[11px] text-slate-400">Hal. Terakhir:</label>
+                <input type="number" id="reader-bookmark-page" min="1" value="1" onchange="saveReaderBookmark()" class="w-16 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-white text-xs font-mono text-center">
+            </div>
+        </div>
+
+        <div id="reader-content-area" class="flex-1 overflow-y-auto relative bg-white text-slate-900">
+            <iframe id="reader-iframe" src="about:blank" class="w-full h-full border-0 hidden" allow="autoplay"></iframe>
+            <div id="reader-fallback-box" class="hidden max-w-2xl mx-auto p-6 space-y-4">
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed">
+                    <strong>Info E-Book:</strong> Buku ini terdaftar di katalog perpustakaan. Jika tautan PDF eksternal belum dilampirkan oleh pustakawan, kamu tetap dapat mencatat ringkasan dan mengerjakan tugas literasi untuk buku ini.
+                </div>
+                <div id="reader-book-details" class="space-y-2 text-sm"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFIKASI ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <!-- ==================== KERNEL PROTEKSI & KRIPTOGRAFI SIMPUSAKA ==================== -->
+    <script>
+        (function() {
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+            document.addEventListener('keydown', function(e) {
+                var k = (e.key || '').toUpperCase();
+                if (
+                    k === 'F12' ||
+                    (e.ctrlKey && e.shiftKey && (k === 'I' || k === 'J' || k === 'C' || k === 'K')) ||
+                    (e.ctrlKey && (k === 'U' || k === 'S'))
+                ) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+
+            window._simpusakaDigest256 = function(ascii) {
+                function rightRotate(value, amount) {
+                    return (value >>> amount) | (value << (32 - amount));
+                }
+                var mathPow = Math.pow;
+                var maxWord = mathPow(2, 32);
+                var result = '';
+                var words = [];
+                var asciiBitLength = ascii.length * 8;
+                var hash = [];
+                var k = [];
+                var primeCounter = 0;
+                var isComposite = {};
+                for (var candidate = 2; primeCounter < 64; candidate++) {
+                    if (!isComposite[candidate]) {
+                        for (var i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+                        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+                        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+                    }
+                }
+                ascii += '\x80';
+                while ((ascii.length % 64) - 56) ascii += '\x00';
+                for (var j = 0; j < ascii.length; j++) {
+                    var code = ascii.charCodeAt(j);
+                    words[j >> 2] |= code << (((3 - j) % 4) * 8);
+                }
+                words[words.length] = (asciiBitLength / maxWord) | 0;
+                words[words.length] = asciiBitLength;
+                for (var ptr = 0; ptr < words.length; ) {
+                    var w = words.slice(ptr, (ptr += 16));
+                    var oldHash = hash.slice(0);
+                    for (var r = 0; r < 64; r++) {
+                        var w15 = w[r - 15], w2 = w[r - 2];
+                        var a = hash[0], e = hash[4];
+                        var temp1 =
+                            hash[7] +
+                            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+                            ((e & hash[5]) ^ (~e & hash[6])) +
+                            k[r] +
+                            (w[r] = r < 16 ? w[r] : (w[r - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[r - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+                        var temp2 =
+                            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+                            ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+                        hash.unshift((temp1 + temp2) | 0);
+                        hash[4] = (hash[4] + temp1) | 0;
+                        hash.pop();
+                    }
+                    for (var m = 0; m < 8; m++) hash[m] = (hash[m] + oldHash[m]) | 0;
+                }
+                for (var n = 0; n < 8; n++) {
+                    for (var bIdx = 3; bIdx + 1; bIdx--) {
+                        var b = (hash[n] >> (bIdx * 8)) & 255;
+                        result += (b < 16 ? '0' : '') + b.toString(16);
+                    }
+                }
+                return result;
+            };
+
+            var _cipherSecret = 'SIMPUSAKA#SMAN2KAMPAR@10400348$VAULT';
+            window._simpusakaSeal = function(plainText) {
+                var bytes = new TextEncoder().encode(plainText);
+                var keyBytes = new TextEncoder().encode(_cipherSecret);
+                var out = new Uint8Array(bytes.length);
+                for (var i = 0; i < bytes.length; i++) {
+                    out[i] = bytes[i] ^ keyBytes[i % keyBytes.length] ^ ((i * 31) & 255);
+                }
+                var bin = '';
+                for (var j = 0; j < out.length; j++) bin += String.fromCharCode(out[j]);
+                return 'SIMPUSAKA_ENC_V1:' + btoa(bin);
+            };
+
+            window._simpusakaUnseal = function(cipherText) {
+                if (!cipherText || typeof cipherText !== 'string') return null;
+                if (cipherText.indexOf('SIMPUSAKA_ENC_V1:') === 0) {
+                    var bin = atob(cipherText.slice(17));
+                    var keyBytes = new TextEncoder().encode(_cipherSecret);
+                    var out = new Uint8Array(bin.length);
+                    for (var i = 0; i < bin.length; i++) {
+                        out[i] = bin.charCodeAt(i) ^ keyBytes[i % keyBytes.length] ^ ((i * 31) & 255);
+                    }
+                    return new TextDecoder().decode(out);
+                }
+                if (cipherText.indexOf('ENC_V1:') === 0) {
+                    var legacyBin = atob(cipherText.slice(7));
+                    var legacyKey = new TextEncoder().encode('SP#SMAN2KAMPAR@10400348$SECURE');
+                    var legacyOut = new Uint8Array(legacyBin.length);
+                    for (var k = 0; k < legacyBin.length; k++) {
+                        legacyOut[k] = legacyBin.charCodeAt(k) ^ legacyKey[k % legacyKey.length] ^ ((k * 31) & 255);
+                    }
+                    return new TextDecoder().decode(legacyOut);
+                }
+                return cipherText;
+            };
+        })();
+    </script>
+
+    <!-- ==================== LOGIKA PORTAL SISWA SIMPUSAKA (APK READY) ==================== -->
+    <script id="simpusaka-student-runtime">
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyBlH0CnkxY_fXXkYwrZxAIIR_5xw5WjrrOgSFMHEOQFaxBh6lavFKyGOnJGoSuhTa1DQ/exec';
+        const STORAGE_KEY = 'simpusaka_sman2kampar_student_db_v1';
+        const STUDENT_SESSION_KEY = 'simpusaka_sman2kampar_student_session';
+
+        let db = {
+            settings: {
+                libName: 'Perpustakaan SMA Negeri 2 Kampar',
+                npsn: '10400348',
+                address: 'Jl. Rumbio - Kebun Durian Km. 01 Kecamatan Kampar',
+                logo: '',
+                gasUrl: DEFAULT_GAS_URL,
+                holidayBanner: 'Selamat datang di Ruang Baca Digital SMA Negeri 2 Kampar! Pilih e-book favoritmu, nyalakan suasana pustaka, dan kerjakan tugas literasi dari rumah.'
+            },
+            books: [],
+            members: [],
+            loans: [],
+            tasks: [],
+            submissions: []
+        };
+
+        let currentStudentSession = null;
+        let currentStudentBookFilter = 'all';
+        let currentReaderBook = null;
+        let ambienceAudioCtx = null;
+        let ambienceGainNode = null;
+        let isAmbiencePlaying = false;
+        let studyTimerSeconds = 25 * 60;
+        let studyTimerInterval = null;
+        let studentCameraStream = null;
+        let studentBarcodeScanTimer = null;
+        let lastReceiptData = null;
+
+        function bootStudentApp() {
+            initDatabase();
+            updateLoginScreenBranding();
+
+            if (db.settings.gasUrl) {
+                const banner = document.getElementById('student-cloud-banner');
+                if (banner) banner.classList.remove('hidden');
+                fetchCloudDataForStudent(false);
+            }
+
+            const savedStu = sessionStorage.getItem(STUDENT_SESSION_KEY) || localStorage.getItem(STUDENT_SESSION_KEY);
+            if (savedStu) {
+                try {
+                    const parsed = JSON.parse(savedStu);
+                    const member = db.members.find(m => String(m.code) === String(parsed.code));
+                    if (member) {
+                        unlockStudentPortal(member, true);
+                        return;
+                    }
+                } catch (e) {}
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', bootStudentApp);
+        } else {
+            bootStudentApp();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const readerModal = document.getElementById('ebook-reader-modal');
+                if (readerModal && !readerModal.classList.contains('hidden')) {
+                    closeEbookReader();
+                }
+            }
+        });
+
+        function parseStoredPayload(rawStr) {
+            if (!rawStr || rawStr === 'null') return null;
+            const unsealed = window._simpusakaUnseal(rawStr.trim());
+            return unsealed ? JSON.parse(unsealed) : null;
+        }
+
+        function initDatabase() {
+            try {
+                const localRaw = localStorage.getItem(STORAGE_KEY);
+                const localData = localRaw ? parseStoredPayload(localRaw) : null;
+
+                if (localData) {
+                    db = {
+                        ...db,
+                        ...localData,
+                        settings: {
+                            ...db.settings,
+                            ...(localData.settings || {}),
+                            gasUrl: (localData.settings && localData.settings.gasUrl) ? localData.settings.gasUrl : DEFAULT_GAS_URL
+                        }
+                    };
+                } else {
+                    db.settings.gasUrl = DEFAULT_GAS_URL;
+                }
+                localStorage.setItem(STORAGE_KEY, window._simpusakaSeal(JSON.stringify(db)));
+            } catch (err) {
+                db.settings.gasUrl = DEFAULT_GAS_URL;
+                console.error('Gagal memuat penyimpanan lokal:', err);
+            }
+        }
+
+        function saveDB() {
+            try {
+                localStorage.setItem(STORAGE_KEY, window._simpusakaSeal(JSON.stringify(db)));
+            } catch (err) {
+                console.error('Gagal menyimpan ke localStorage:', err);
+            }
+        }
+
+        function updateLoginScreenBranding() {
+            const titleEl = document.getElementById('login-school-title');
+            if (titleEl) {
+                titleEl.textContent = db.settings.libName || 'Perpustakaan SMA Negeri 2 Kampar';
+            }
+            const logoWrap = document.getElementById('login-logo-wrap');
+            if (logoWrap && db.settings.logo) {
+                logoWrap.innerHTML = '<img src="' + db.settings.logo + '" alt="Logo" class="w-full h-full object-contain bg-white p-1.5">';
+            }
+        }
+
+        function togglePasswordField(inputId, eyeOpenId, eyeClosedId) {
+            const input = document.getElementById(inputId);
+            const eyeOpen = document.getElementById(eyeOpenId);
+            const eyeClosed = document.getElementById(eyeClosedId);
+            if (!input) return;
+
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+
+            if (eyeOpen && eyeClosed) {
+                if (isPassword) {
+                    eyeOpen.classList.add('hidden');
+                    eyeClosed.classList.remove('hidden');
+                } else {
+                    eyeOpen.classList.remove('hidden');
+                    eyeClosed.classList.add('hidden');
+                }
+            }
+        }
+
+        function playBeep(type = 'success') {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(920, ctx.currentTime);
+                    osc.frequency.setValueAtTime(1240, ctx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.22);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    osc.frequency.setValueAtTime(155, ctx.currentTime + 0.14);
+                    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.32);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(620, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.12);
+                }
+            } catch (e) {}
+        }
+
+        function getCurrentTimeHHMM() {
+            const now = new Date();
+            return now.toTimeString().slice(0, 5);
+        }
+
+        function getTodayISO() {
+            const d = new Date();
+            const offset = d.getTimezoneOffset();
+            const local = new Date(d.getTime() - (offset * 60 * 1000));
+            return local.toISOString().split('T')[0];
+        }
+
+        function formatDateID(isoDate) {
+            if (!isoDate) return '-';
+            const parts = String(isoDate).split('-');
+            if (parts.length < 3) return isoDate;
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return parseInt(parts[2], 10) + ' ' + (months[parseInt(parts[1], 10) - 1] || '') + ' ' + parts[0];
+        }
+
+        function generateUID() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : 'bg-emerald-950 border border-emerald-700';
+            toast.className = bg + ' text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300';
+            toast.innerHTML = '<span>' + escapeHTML(message) + '</span>';
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // ==================== AUTENTIKASI & PEMINDAI BARCODE SISWA ====================
+        function getDefaultStudentPin(code) {
+            const clean = String(code || '').trim();
+            if (clean.length >= 6) return clean.slice(-6);
+            return '123456';
+        }
+
+        function verifyStudentPin(member, rawPin) {
+            const pin = String(rawPin || '').trim();
+            if (!pin) return false;
+            const inputHash = window._simpusakaDigest256(pin);
+            if (member.pinHash) {
+                return inputHash === member.pinHash;
+            }
+            return pin === getDefaultStudentPin(member.code) || pin === '123456';
+        }
+
+        async function handleStudentAccountLogin(event) {
+            event.preventDefault();
+            const code = (document.getElementById('student-login-code').value || '').trim();
+            const pin = (document.getElementById('student-login-pin').value || '').trim();
+            const errBox = document.getElementById('student-login-error');
+            const submitBtn = document.getElementById('btn-student-login-submit');
+
+            let member = db.members.find(m => String(m.code).trim().toLowerCase() === code.toLowerCase());
+            if ((!member || !verifyStudentPin(member, pin)) && db.settings.gasUrl) {
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Memeriksa data siswa ke server...';
+                }
+                await fetchCloudDataForStudent(false);
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Masuk ke Ruang Baca Siswa';
+                }
+                member = db.members.find(m => String(m.code).trim().toLowerCase() === code.toLowerCase());
+            }
+
+            if (!member || !verifyStudentPin(member, pin)) {
+                errBox.classList.remove('hidden');
+                playBeep('error');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            stopStudentCameraScanner();
+            playBeep('success');
+            unlockStudentPortal(member, false);
+        }
+
+        async function toggleStudentCameraScanner() {
+            const box = document.getElementById('student-camera-box');
+            if (!box.classList.contains('hidden')) {
+                stopStudentCameraScanner();
+                return;
+            }
+
+            const video = document.getElementById('student-barcode-video');
+            const hint = document.getElementById('camera-scan-hint');
+            box.classList.remove('hidden');
+            document.getElementById('btn-camera-scan-label').textContent = 'Tutup Kamera Pemindai';
+
+            try {
+                studentCameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false
+                });
+                video.srcObject = studentCameraStream;
+                await video.play();
+
+                if ('BarcodeDetector' in window) {
+                    const detector = new BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'qr_code'] });
+                    studentBarcodeScanTimer = setInterval(async () => {
+                        if (!studentCameraStream || video.readyState < 2) return;
+                        try {
+                            const codes = await detector.detect(video);
+                            if (codes && codes.length > 0) {
+                                const scannedVal = (codes[0].rawValue || '').trim();
+                                if (scannedVal) {
+                                    handleScannedStudentCard(scannedVal);
+                                }
+                            }
+                        } catch (e) {}
+                    }, 350);
+                } else {
+                    hint.textContent = 'Browser HP ini belum mendukung deteksi barcode otomatis. Silakan ketik NISN di bawah.';
+                }
+            } catch (err) {
+                hint.textContent = 'Izin kamera ditolak atau tidak tersedia. Gunakan login NISN & PIN.';
+                showToast('Tidak dapat mengakses kamera HP. Silakan login memakai NISN & PIN.', 'error');
+            }
+        }
+
+        function stopStudentCameraScanner() {
+            if (studentBarcodeScanTimer) {
+                clearInterval(studentBarcodeScanTimer);
+                studentBarcodeScanTimer = null;
+            }
+            if (studentCameraStream) {
+                studentCameraStream.getTracks().forEach(t => t.stop());
+                studentCameraStream = null;
+            }
+            const box = document.getElementById('student-camera-box');
+            const label = document.getElementById('btn-camera-scan-label');
+            if (box) box.classList.add('hidden');
+            if (label) label.textContent = 'Scan Barcode Kartu Pustaka (Kamera HP)';
+        }
+
+        async function handleScannedStudentCard(scannedCode) {
+            let member = db.members.find(m => String(m.code).trim().toLowerCase() === scannedCode.toLowerCase());
+            if (!member && db.settings.gasUrl) {
+                await fetchCloudDataForStudent(false);
+                member = db.members.find(m => String(m.code).trim().toLowerCase() === scannedCode.toLowerCase());
+            }
+            if (!member) {
+                playBeep('error');
+                document.getElementById('camera-scan-hint').textContent = 'Barcode "' + scannedCode + '" tidak terdaftar sebagai anggota.';
+                return;
+            }
+            stopStudentCameraScanner();
+            playBeep('success');
+            unlockStudentPortal(member, false);
+        }
+
+        function unlockStudentPortal(member, silentRestore = false) {
+            currentStudentSession = {
+                id: member.id,
+                code: member.code,
+                name: member.name,
+                unit: member.unit,
+                photo: member.photo || ''
+            };
+            sessionStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(currentStudentSession));
+            localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(currentStudentSession));
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('student-shell').classList.remove('hidden');
+
+            document.getElementById('stu-header-name').textContent = member.name;
+            document.getElementById('stu-header-class').textContent = member.unit || 'Siswa';
+            document.getElementById('stu-header-meta').textContent = 'NISN: ' + member.code + ' • ' + (db.settings.libName || 'Perpustakaan SMA Negeri 2 Kampar');
+
+            const avatarBox = document.getElementById('stu-avatar-box');
+            if (member.photo) {
+                avatarBox.innerHTML = '<img src="' + member.photo + '" class="w-full h-full object-cover">';
+            } else {
+                avatarBox.textContent = (member.name || 'S').charAt(0).toUpperCase();
+            }
+
+            const bannerEl = document.getElementById('stu-holiday-banner');
+            if (bannerEl && db.settings.holidayBanner) {
+                bannerEl.textContent = db.settings.holidayBanner;
+            }
+
+            switchStudentTab('library');
+            renderStudentDashboardData();
+            if (!silentRestore) {
+                showToast('Selamat datang di Ruang Baca Digital, ' + member.name + '!', 'success');
+            }
+            if (db.settings.gasUrl) {
+                syncStudentSubmissionsFromCloud();
+            }
+        }
+
+        function logoutStudentPortal() {
+            sessionStorage.removeItem(STUDENT_SESSION_KEY);
+            localStorage.removeItem(STUDENT_SESSION_KEY);
+            currentStudentSession = null;
+            if (isAmbiencePlaying) toggleLibraryAmbience();
+            if (studyTimerInterval) {
+                clearInterval(studyTimerInterval);
+                studyTimerInterval = null;
+            }
+            document.getElementById('student-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        function switchStudentTab(tabName) {
+            document.querySelectorAll('.stu-tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('stu-tab-' + tabName);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.stu-tab-btn').forEach(btn => {
+                if (btn.dataset.stutab === tabName) {
+                    btn.className = 'stu-tab-btn py-2.5 px-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white transition cursor-pointer';
+                } else {
+                    btn.className = 'stu-tab-btn py-2.5 px-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+                }
+            });
+
+            if (tabName === 'library') renderStudentBooksGrid();
+            if (tabName === 'tasks') renderStudentTasksSection();
+            if (tabName === 'profile') renderStudentProfileSection();
+        }
+
+        function getStudentProgressStore() {
+            if (!currentStudentSession) return { minutes: 0, bookmarks: {} };
+            const key = 'simpusaka_stu_prog_' + currentStudentSession.code;
+            try {
+                return JSON.parse(localStorage.getItem(key) || '{"minutes":0,"bookmarks":{}}');
+            } catch (e) {
+                return { minutes: 0, bookmarks: {} };
+            }
+        }
+
+        function saveStudentProgressStore(obj) {
+            if (!currentStudentSession) return;
+            const key = 'simpusaka_stu_prog_' + currentStudentSession.code;
+            localStorage.setItem(key, JSON.stringify(obj));
+        }
+
+        function renderStudentDashboardData() {
+            if (!currentStudentSession) return;
+            const prog = getStudentProgressStore();
+            const mySubs = (db.submissions || []).filter(s => String(s.studentCode) === String(currentStudentSession.code));
+
+            document.getElementById('stu-reading-minutes').textContent = prog.minutes || 0;
+            document.getElementById('stu-tasks-done').textContent = mySubs.length;
+
+            const badges = [];
+            if ((prog.minutes || 0) >= 1) badges.push('🌱 Pembaca Pemula');
+            if ((prog.minutes || 0) >= 25) badges.push('🔥 Fokus 25 Menit');
+            if (mySubs.length >= 1) badges.push('✍️ Penulis Ringkasan');
+            if (mySubs.length >= 3) badges.push('🏆 Duta Literasi Liburan');
+            if (badges.length === 0) badges.push('✨ Mulai baca e-book untuk meraih lencana literasi');
+
+            document.getElementById('stu-badges-row').innerHTML = badges.map(b =>
+                '<span class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-200 text-[11px] font-bold text-emerald-900">' + b + '</span>'
+            ).join('');
+        }
+
+        // ==================== SUASANA PUSTAKA (BROWN NOISE AUDIO API) & TIMER POMODORO ====================
+        function toggleLibraryAmbience() {
+            const label = document.getElementById('ambience-label');
+            const btn = document.getElementById('btn-library-ambience');
+            if (isAmbiencePlaying) {
+                if (ambienceAudioCtx) {
+                    ambienceAudioCtx.close().catch(() => {});
+                    ambienceAudioCtx = null;
+                }
+                isAmbiencePlaying = false;
+                label.textContent = 'Suasana Pustaka: Mati';
+                btn.classList.remove('ring-2', 'ring-amber-400');
+                return;
+            }
+
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                ambienceAudioCtx = new AudioCtx();
+                const bufferSize = 2 * ambienceAudioCtx.sampleRate;
+                const noiseBuffer = ambienceAudioCtx.createBuffer(1, bufferSize, ambienceAudioCtx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                let lastOut = 0.0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    output[i] = (lastOut + (0.02 * white)) / 1.02;
+                    lastOut = output[i];
+                    output[i] *= 2.8;
+                }
+                const brownNoise = ambienceAudioCtx.createBufferSource();
+                brownNoise.buffer = noiseBuffer;
+                brownNoise.loop = true;
+
+                const filter = ambienceAudioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 380;
+
+                ambienceGainNode = ambienceAudioCtx.createGain();
+                ambienceGainNode.gain.value = 0.22;
+
+                brownNoise.connect(filter);
+                filter.connect(ambienceGainNode);
+                ambienceGainNode.connect(ambienceAudioCtx.destination);
+                brownNoise.start(0);
+
+                isAmbiencePlaying = true;
+                label.textContent = 'Suasana Pustaka: Aktif';
+                btn.classList.add('ring-2', 'ring-amber-400');
+                showToast('Suasana tenang ruang baca pustaka diaktifkan.', 'success');
+            } catch (e) {
+                showToast('Browser tidak mendukung audio suasana pustaka.', 'error');
+            }
+        }
+
+        function toggleStudyTimer() {
+            const display = document.getElementById('study-timer-display');
+            if (studyTimerInterval) {
+                clearInterval(studyTimerInterval);
+                studyTimerInterval = null;
+                showToast('Timer fokus membaca dijeda.', 'success');
+                return;
+            }
+
+            showToast('Timer fokus membaca 25 menit dimulai!', 'success');
+            studyTimerInterval = setInterval(() => {
+                studyTimerSeconds--;
+                if (studyTimerSeconds <= 0) {
+                    clearInterval(studyTimerInterval);
+                    studyTimerInterval = null;
+                    studyTimerSeconds = 25 * 60;
+                    playBeep('success');
+                    showToast('Sesi membaca 25 menit selesai! Hebat!', 'success');
+                }
+                if (studyTimerSeconds % 60 === 0) {
+                    const prog = getStudentProgressStore();
+                    prog.minutes = (prog.minutes || 0) + 1;
+                    saveStudentProgressStore(prog);
+                    renderStudentDashboardData();
+                }
+                const m = String(Math.floor(studyTimerSeconds / 60)).padStart(2, '0');
+                const s = String(studyTimerSeconds % 60).padStart(2, '0');
+                if (display) display.textContent = m + ':' + s;
+            }, 1000);
+        }
+
+        // ==================== RAK E-BOOK DIGITAL & E-READER ====================
+        function setStudentBookFilter(filter) {
+            currentStudentBookFilter = filter;
+            document.querySelectorAll('.stu-bfilter-btn').forEach(btn => {
+                if (btn.dataset.bfilter === filter) {
+                    btn.className = 'stu-bfilter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white whitespace-nowrap cursor-pointer';
+                } else {
+                    btn.className = 'stu-bfilter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap cursor-pointer';
+                }
+            });
+            renderStudentBooksGrid();
+        }
+
+        function renderStudentBooksGrid() {
+            const grid = document.getElementById('stu-books-grid');
+            if (!grid) return;
+            const query = (document.getElementById('stu-book-search').value || '').toLowerCase().trim();
+            const prog = getStudentProgressStore();
+
+            const filtered = db.books.filter(b => {
+                const isEbook = (b.ebookUrl && b.ebookUrl.trim() !== '') || String(b.bookType || '').includes('E-Book');
+                if (currentStudentBookFilter === 'ebook' && !isEbook) return false;
+                if (currentStudentBookFilter === 'physical' && isEbook) return false;
+
+                return String(b.title).toLowerCase().includes(query) ||
+                    String(b.author).toLowerCase().includes(query) ||
+                    String(b.category || '').toLowerCase().includes(query) ||
+                    String(b.code).toLowerCase().includes(query);
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Belum ada buku atau e-book yang sesuai pencarianmu.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(book => {
+                const hasUrl = book.ebookUrl && book.ebookUrl.trim() !== '';
+                const lastPage = (prog.bookmarks && prog.bookmarks[book.id]) ? prog.bookmarks[book.id] : null;
+                const badge = hasUrl
+                    ? '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">E-BOOK DIGITAL</span>'
+                    : '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">KOLEKSI RAK: ' + escapeHTML(book.shelf || '-') + '</span>';
+
+                return '<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3">' +
+                    '<div class="space-y-1.5">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                            badge +
+                            (lastPage ? '<span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Hal. ' + lastPage + '</span>' : '') +
+                        '</div>' +
+                        '<h4 class="font-extrabold text-sm text-slate-900 leading-snug">' + escapeHTML(book.title) + '</h4>' +
+                        '<p class="text-xs text-slate-500">' + escapeHTML(book.author) + (book.year ? ' (' + escapeHTML(book.year) + ')' : '') + '</p>' +
+                        (book.category ? '<div class="text-[11px] text-emerald-700 font-semibold">Kategori: ' + escapeHTML(book.category) + '</div>' : '') +
+                    '</div>' +
+                    '<div class="flex items-center gap-2 pt-2 border-t border-slate-100">' +
+                        '<button type="button" onclick="openEbookReader(\'' + book.id + '\')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition cursor-pointer">' +
+                            (hasUrl ? '📖 Baca E-Book' : '📄 Detail Buku') +
+                        '</button>' +
+                        '<button type="button" data-booktitle="' + escapeHTML(book.title) + '" onclick="selectBookForStudentTask(this.getAttribute(\'data-booktitle\'))" class="py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition cursor-pointer">' +
+                            '✍️ Rangkum' +
+                        '</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function normalizeEmbedEbookUrl(rawUrl) {
+            const url = String(rawUrl || '').trim();
+            if (!url) return '';
+            const gdriveMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (gdriveMatch && gdriveMatch[1]) {
+                return 'https://drive.google.com/file/d/' + gdriveMatch[1] + '/preview';
+            }
+            return url;
+        }
+
+        function openEbookReader(bookId) {
+            const book = db.books.find(b => b.id === bookId);
+            if (!book) return;
+            currentReaderBook = book;
+
+            document.getElementById('reader-book-title').textContent = book.title;
+            document.getElementById('reader-book-author').textContent = (book.author || '') + ' • Kode: ' + (book.code || '');
+
+            const prog = getStudentProgressStore();
+            const savedPage = (prog.bookmarks && prog.bookmarks[book.id]) ? prog.bookmarks[book.id] : 1;
+            document.getElementById('reader-bookmark-page').value = savedPage;
+
+            const iframe = document.getElementById('reader-iframe');
+            const fallback = document.getElementById('reader-fallback-box');
+
+            if (book.ebookUrl && book.ebookUrl.trim() !== '') {
+                iframe.src = normalizeEmbedEbookUrl(book.ebookUrl);
+                iframe.classList.remove('hidden');
+                fallback.classList.add('hidden');
+            } else {
+                iframe.src = 'about:blank';
+                iframe.classList.add('hidden');
+                fallback.classList.remove('hidden');
+                document.getElementById('reader-book-details').innerHTML =
+                    '<p><strong>Judul:</strong> ' + escapeHTML(book.title) + '</p>' +
+                    '<p><strong>Pengarang:</strong> ' + escapeHTML(book.author) + '</p>' +
+                    '<p><strong>Penerbit / Tahun:</strong> ' + escapeHTML(book.publisher || '-') + ' (' + escapeHTML(book.year || '-') + ')</p>' +
+                    '<p><strong>No. DDC / Lokasi Rak:</strong> ' + escapeHTML(book.ddc || '-') + ' / ' + escapeHTML(book.shelf || '-') + '</p>' +
+                    '<p><strong>Stok Fisik Tersedia:</strong> ' + (book.stock ?? 0) + ' eksemplar</p>';
+            }
+
+            const modal = document.getElementById('ebook-reader-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEbookReader() {
+            const modal = document.getElementById('ebook-reader-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('reader-iframe').src = 'about:blank';
+        }
+
+        function setReaderTheme(theme) {
+            const area = document.getElementById('reader-content-area');
+            if (!area) return;
+            area.classList.remove('bg-white', 'text-slate-900', 'bg-amber-50', 'text-amber-950', 'bg-slate-950', 'text-slate-100');
+            if (theme === 'sepia') {
+                area.classList.add('bg-amber-50', 'text-amber-950');
+            } else if (theme === 'dark') {
+                area.classList.add('bg-slate-950', 'text-slate-100');
+            } else {
+                area.classList.add('bg-white', 'text-slate-900');
+            }
+        }
+
+        function saveReaderBookmark() {
+            if (!currentReaderBook) return;
+            const page = parseInt(document.getElementById('reader-bookmark-page').value, 10) || 1;
+            const prog = getStudentProgressStore();
+            if (!prog.bookmarks) prog.bookmarks = {};
+            prog.bookmarks[currentReaderBook.id] = page;
+            saveStudentProgressStore(prog);
+            showToast('Penanda halaman ' + page + ' disimpan.', 'success');
+        }
+
+        function jumpFromReaderToTask() {
+            const title = currentReaderBook ? currentReaderBook.title : '';
+            closeEbookReader();
+            selectBookForStudentTask(title);
+        }
+
+        function selectBookForStudentTask(bookTitle) {
+            switchStudentTab('tasks');
+            const input = document.getElementById('stu-task-book-title');
+            if (input && bookTitle) input.value = bookTitle;
+            const card = document.getElementById('stu-task-work-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==================== TUGAS LITERASI & KARTU BUKTI SETOR PNG ====================
+        function renderStudentTasksSection() {
+            const listEl = document.getElementById('stu-tasks-list');
+            const selectEl = document.getElementById('stu-task-select');
+            const datalistEl = document.getElementById('stu-books-datalist');
+
+            if (datalistEl) {
+                datalistEl.innerHTML = db.books.map(b => '<option value="' + escapeHTML(b.title) + '">').join('');
+            }
+
+            const tasks = db.tasks || [];
+            if (selectEl) {
+                selectEl.innerHTML = tasks.map(t => '<option value="' + escapeHTML(t.title) + '">' + escapeHTML(t.title) + '</option>').join('') +
+                    '<option value="Tugas Mandiri Literasi Liburan">Tugas Mandiri Literasi Liburan (Bebas Pilih Buku)</option>';
+            }
+
+            if (listEl) {
+                if (tasks.length === 0) {
+                    listEl.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 text-xs text-slate-500">Belum ada tugas khusus dari pustakawan. Kamu dapat langsung mengisi Lembar Kerja Pustaka di bawah untuk bacaan mandirimu!</div>';
+                } else {
+                    listEl.innerHTML = tasks.map(t =>
+                        '<div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1">' +
+                            '<div class="flex items-center justify-between gap-2">' +
+                                '<span class="font-extrabold text-xs text-emerald-950">' + escapeHTML(t.title) + '</span>' +
+                                (t.deadline ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Batas: ' + formatDateID(t.deadline) + '</span>' : '') +
+                            '</div>' +
+                            '<p class="text-xs text-slate-700 leading-relaxed">' + escapeHTML(t.instruction) + '</p>' +
+                            (t.target ? '<div class="text-[10px] font-semibold text-emerald-700">Target: ' + escapeHTML(t.target) + '</div>' : '') +
+                        '</div>'
+                    ).join('');
+                }
+            }
+        }
+
+        async function submitStudentTask(event) {
+            event.preventDefault();
+            if (!currentStudentSession) return;
+
+            const taskTitle = document.getElementById('stu-task-select').value;
+            const bookTitle = document.getElementById('stu-task-book-title').value.trim();
+            const summary = document.getElementById('stu-task-summary').value.trim();
+            const quote = document.getElementById('stu-task-quote').value.trim();
+            const submitBtn = document.getElementById('btn-submit-student-task');
+
+            if (!bookTitle || !summary) {
+                showToast('Judul buku dan ringkasan wajib diisi.', 'error');
+                return;
+            }
+
+            const verifyCode = 'SIMP-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+            const submission = {
+                id: generateUID(),
+                verifyCode: verifyCode,
+                studentCode: currentStudentSession.code,
+                studentName: currentStudentSession.name,
+                studentUnit: currentStudentSession.unit,
+                taskTitle: taskTitle,
+                bookTitle: bookTitle,
+                summary: summary,
+                quote: quote,
+                submittedAt: getTodayISO() + ' ' + getCurrentTimeHHMM()
+            };
+
+            if (!Array.isArray(db.submissions)) db.submissions = [];
+            db.submissions.unshift(submission);
+            saveDB();
+
+            if (db.settings.gasUrl) {
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Mengirim tugas ke perpustakaan...';
+                }
+                try {
+                    await fetch(db.settings.gasUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'submitTask', submission: submission })
+                    });
+                } catch (e) {}
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Kirim Tugas & Buat Kartu Bukti Setor';
+                }
+            }
+
+            document.getElementById('stu-task-summary').value = '';
+            document.getElementById('stu-task-quote').value = '';
+            renderStudentDashboardData();
+            drawStudentReceiptCanvas(submission);
+            showToast('Tugas berhasil dikumpulkan! Kartu Bukti Setor siap diunduh.', 'success');
+        }
+
+        function drawStudentReceiptCanvas(sub) {
+            lastReceiptData = sub;
+            const wrap = document.getElementById('stu-receipt-preview-wrap');
+            const canvas = document.getElementById('stu-receipt-canvas');
+            if (!wrap || !canvas) return;
+            wrap.classList.remove('hidden');
+
+            const shareBtn = document.getElementById('btn-share-student-receipt');
+            if (shareBtn && navigator.share) {
+                shareBtn.classList.remove('hidden');
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#064e3b';
+            ctx.fillRect(0, 0, 680, 400);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(16, 16, 648, 368);
+
+            ctx.fillStyle = '#064e3b';
+            ctx.fillRect(16, 16, 648, 72);
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 13px Inter, sans-serif';
+            ctx.fillText('KARTU BUKTI SETOR LITERASI DIGITAL', 36, 44);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 17px Inter, sans-serif';
+            ctx.fillText((db.settings.libName || 'PERPUSTAKAAN SMA NEGERI 2 KAMPAR').toUpperCase(), 36, 68);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 14px Inter, sans-serif';
+            ctx.fillText('Nama Siswa   : ' + sub.studentName, 36, 122);
+            ctx.fillText('NISN / Kelas : ' + sub.studentCode + ' (' + sub.studentUnit + ')', 36, 148);
+            ctx.fillText('Jenis Tugas  : ' + sub.taskTitle.slice(0, 42), 36, 174);
+            ctx.fillText('Buku Dibaca  : ' + sub.bookTitle.slice(0, 42), 36, 200);
+            ctx.fillText('Waktu Setor  : ' + sub.submittedAt, 36, 226);
+
+            ctx.fillStyle = '#ecfdf5';
+            ctx.fillRect(36, 252, 608, 64);
+            ctx.strokeStyle = '#10b981';
+            ctx.strokeRect(36, 252, 608, 64);
+
+            ctx.fillStyle = '#065f46';
+            ctx.font = 'bold 12px monospace';
+            ctx.fillText('KODE VERIFIKASI SAH: ' + sub.verifyCode, 52, 278);
+            ctx.font = '12px Inter, sans-serif';
+            ctx.fillText('Tercatat pada sistem Ruang Baca Digital SIMPUSAKA SMA Negeri 2 Kampar', 52, 300);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'italic 11px Inter, sans-serif';
+            ctx.fillText('Simpan gambar ini sebagai bukti pengumpulan tugas kepada guru / pustakawan.', 36, 355);
+
+            wrap.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function downloadStudentReceiptPNG() {
+            const canvas = document.getElementById('stu-receipt-canvas');
+            if (!canvas || !lastReceiptData) return;
+            const filename = 'bukti-literasi-' + lastReceiptData.studentCode + '-' + lastReceiptData.verifyCode + '.png';
+
+            if (canvas.toBlob) {
+                canvas.toBlob(blob => {
+                    if (!blob) return;
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+                    showToast('Kartu bukti setor PNG diunduh!', 'success');
+                }, 'image/png');
+            } else {
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = filename;
+                a.click();
+            }
+        }
+
+        function shareStudentReceiptPNG() {
+            const canvas = document.getElementById('stu-receipt-canvas');
+            if (!canvas || !lastReceiptData || !navigator.share) return;
+            const filename = 'bukti-literasi-' + lastReceiptData.studentCode + '-' + lastReceiptData.verifyCode + '.png';
+            canvas.toBlob(async blob => {
+                if (!blob) return;
+                try {
+                    const file = new File([blob], filename, { type: 'image/png' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: 'Bukti Setor Literasi SIMPUSAKA',
+                            text: 'Bukti tugas literasi ' + lastReceiptData.studentName + ' (' + lastReceiptData.verifyCode + ')',
+                            files: [file]
+                        });
+                    } else {
+                        downloadStudentReceiptPNG();
+                    }
+                } catch (e) {}
+            }, 'image/png');
+        }
+
+        function renderStudentProfileSection() {
+            if (!currentStudentSession) return;
+            const activeLoansEl = document.getElementById('stu-active-loans-list');
+            const mySubsEl = document.getElementById('stu-my-submissions-list');
+
+            const myLoans = (db.loans || []).filter(l => String(l.memberCodeSnapshot) === String(currentStudentSession.code) && l.status === 'borrowed');
+            if (activeLoansEl) {
+                if (myLoans.length === 0) {
+                    activeLoansEl.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 text-slate-500">Tidak ada buku fisik yang sedang kamu pinjam di perpustakaan.</div>';
+                } else {
+                    activeLoansEl.innerHTML = myLoans.map(l =>
+                        '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200">' +
+                            '<div class="font-bold text-slate-900">' + escapeHTML(l.bookTitleSnapshot) + '</div>' +
+                            '<div class="text-slate-600 mt-0.5">Jatuh Tempo: <strong>' + formatDateID(l.dueDate) + '</strong></div>' +
+                        '</div>'
+                    ).join('');
+                }
+            }
+
+            const mySubs = (db.submissions || []).filter(s => String(s.studentCode) === String(currentStudentSession.code));
+            if (mySubsEl) {
+                if (mySubs.length === 0) {
+                    mySubsEl.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 text-slate-500">Kamu belum mengirimkan tugas literasi.</div>';
+                } else {
+                    mySubsEl.innerHTML = mySubs.map(s =>
+                        '<div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2">' +
+                            '<div>' +
+                                '<div class="font-bold text-emerald-950">' + escapeHTML(s.bookTitle) + '</div>' +
+                                '<div class="text-slate-600">' + escapeHTML(s.taskTitle) + ' • ' + escapeHTML(s.submittedAt) + '</div>' +
+                            '</div>' +
+                            '<span class="font-mono font-bold text-[11px] px-2 py-1 rounded bg-white border border-emerald-300 text-emerald-800">' + escapeHTML(s.verifyCode) + '</span>' +
+                        '</div>'
+                    ).join('');
+                }
+            }
+        }
+
+        async function changeStudentPin(event) {
+            event.preventDefault();
+            if (!currentStudentSession) return;
+            const newPin = document.getElementById('stu-new-pin').value.trim();
+            const confirmPin = document.getElementById('stu-confirm-pin').value.trim();
+
+            if (newPin.length < 4 || newPin !== confirmPin) {
+                showToast('PIN baru minimal 4 karakter dan harus cocok dengan konfirmasi.', 'error');
+                return;
+            }
+
+            const member = db.members.find(m => String(m.code) === String(currentStudentSession.code));
+            if (!member) return;
+
+            member.pinHash = window._simpusakaDigest256(newPin);
+            saveDB();
+
+            if (db.settings.gasUrl) {
+                try {
+                    await fetch(db.settings.gasUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'updateStudentPin',
+                            code: member.code,
+                            pinHash: member.pinHash
+                        })
+                    });
+                } catch (e) {}
+            }
+
+            document.getElementById('stu-new-pin').value = '';
+            document.getElementById('stu-confirm-pin').value = '';
+            showToast('PIN pribadi berhasil diperbarui!', 'success');
+        }
+
+        // ==================== SINKRONISASI CLOUD GOOGLE SHEETS (KHUSUS SISWA) ====================
+        async function syncStudentSubmissionsFromCloud() {
+            if (!db.settings.gasUrl || !currentStudentSession) return;
+            try {
+                const res = await fetch(db.settings.gasUrl + '?action=pullSubmissions');
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.submissions)) {
+                    const mine = data.submissions.filter(s => String(s.studentCode) === String(currentStudentSession.code));
+                    if (mine.length > 0) {
+                        db.submissions = mine;
+                        saveDB();
+                        renderStudentDashboardData();
+                        renderStudentProfileSection();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function fetchCloudDataForStudent(manual = false) {
+            if (!db.settings.gasUrl) return;
+            const statusText = document.getElementById('student-cloud-status-text');
+            if (statusText) statusText.textContent = 'Menyinkronkan katalog e-book & tugas...';
+            try {
+                const res = await fetch(db.settings.gasUrl + '?action=getStudentPortalData');
+                const data = await res.json();
+                if (data && data.ok) {
+                    if (Array.isArray(data.books)) db.books = data.books;
+                    if (Array.isArray(data.members) && data.members.length > 0) {
+                        const existingPhotos = new Map(db.members.map(m => [String(m.code), m.photo || '']));
+                        db.members = data.members.map(m => ({
+                            ...m,
+                            photo: existingPhotos.get(String(m.code)) || ''
+                        }));
+                    }
+                    if (Array.isArray(data.tasks)) db.tasks = data.tasks;
+                    if (data.settings) {
+                        if (data.settings.libName) db.settings.libName = data.settings.libName;
+                        if (data.settings.npsn) db.settings.npsn = data.settings.npsn;
+                        if (data.settings.address) db.settings.address = data.settings.address;
+                        if (data.settings.holidayBanner) db.settings.holidayBanner = data.settings.holidayBanner;
+                    }
+                    saveDB();
+                    updateLoginScreenBranding();
+
+                    if (currentStudentSession) {
+                        const bannerEl = document.getElementById('stu-holiday-banner');
+                        if (bannerEl && db.settings.holidayBanner) {
+                            bannerEl.textContent = db.settings.holidayBanner;
+                        }
+                        const metaEl = document.getElementById('stu-header-meta');
+                        if (metaEl) {
+                            metaEl.textContent = 'NISN: ' + currentStudentSession.code + ' • ' + (db.settings.libName || 'Perpustakaan SMA Negeri 2 Kampar');
+                        }
+                        renderStudentDashboardData();
+                        renderStudentBooksGrid();
+                        renderStudentTasksSection();
+                        await syncStudentSubmissionsFromCloud();
+                    }
+
+                    if (statusText) statusText.textContent = 'Katalog e-book & data siswa mutakhir (' + db.books.length + ' koleksi).';
+                    if (manual) showToast('Data dari perpustakaan berhasil diperbarui!', 'success');
+                }
+            } catch (e) {
+                if (statusText) statusText.textContent = 'Mode offline aktif (menggunakan data tersimpan di HP).';
+                if (manual) showToast('Gagal terhubung ke server. Menggunakan data tersimpan.', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
